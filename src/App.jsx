@@ -1,22 +1,12 @@
-// App.jsx
-import ProfileCard from "./components/ProfileCard";
+import UserList from "./components/userLists";
 
 function App() {
   return (
-    <div style={styles.container}>
-      <ProfileCard />
+    <div style={{ padding: "20px" }}>
+      <h1>Users List</h1>
+      <UserList />
     </div>
   );
-} 
-
-const styles = {
-  container: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    height: "100vh",
-    backgroundColor: "#812121",
-  },
-};
+}
 
 export default App;
