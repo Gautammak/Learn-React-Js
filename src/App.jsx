@@ -1,60 +1,30 @@
 import { useState } from "react";
-import "./App.css";
-import styles from "./Button.module.css";
-import styled from "styled-components";
+import { ThemeProvider } from "styled-components";
+import { lightTheme, darkTheme } from "./theme";
+import GlobalStyles from "./GlobalStyles";
 
-const StyledButton = styled.button`
-  background: purple;
-  color: white;
-  padding: 10px;
-  border: none;
-  margin: 10px;
-`;
+import Button from "./components/Button";
+import Card from "./components/Card";
+import Input from "./components/Input";
 
 function App() {
-  const [theme, setTheme] = useState("light");
-  const [active, setActive] = useState(false);
-
-  const inlineStyle = {
-    color: "blue",
-    fontSize: "22px",
-    fontWeight: "bold",
-  };
+  const [darkMode, setDarkMode] = useState(false);
 
   return (
-    <div className={theme}>
-      <h1 style={inlineStyle}>React Styling</h1>
+    <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
+      <GlobalStyles />
 
-      {/* CSS */}
-      <button className="btn">CSS Button</button>
+      <Button onClick={() => setDarkMode(!darkMode)}>
+        {darkMode ? "Light Theme" : "Dark Theme"}
+      </Button>
 
-      {/* CSS Module */}
-      <button className={styles.moduleBtn}>CSS Module Button</button>
+      <Card>
+        <h2>React Card</h2>
+        <p>This card changes its colors based on the selected theme.</p>
+      </Card>
 
-      {/* Styled Component */}
-      <StyledButton>Styled Component</StyledButton>
-
-      {/* Conditional Class */}
-      <button
-        className={active ? "active" : "inactive"}
-        onClick={() => setActive(!active)}
-      >
-        {active ? "Active" : "Inactive"}
-      </button>
-
-      <br />
-      <br />
-
-      {/* Theme */}
-      <button
-        className="btn"
-        onClick={() =>
-          setTheme(theme === "light" ? "dark" : "light")
-        }
-      >
-        Toggle Theme
-      </button>
-    </div>
+      <Input placeholder="Enter your name" />
+    </ThemeProvider>
   );
 }
 
