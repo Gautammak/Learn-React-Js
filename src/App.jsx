@@ -1,52 +1,60 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route
-} from "react-router-dom";
+import { useState } from "react";
+import "./App.css";
+import styles from "./Button.module.css";
+import styled from "styled-components";
 
-import UserLayout from "./layouts/userLayout.jsx";
-import UsersList from "./pages/userList.jsx";
-import UserDetail from "./pages/userDetails.jsx";
-import UserEdit from "./pages/userEdit.jsx";
-import UserCreate from "./pages/userCreate.jsx";
-import NotFound from "./pages/notFound.jsx";
+const StyledButton = styled.button`
+  background: purple;
+  color: white;
+  padding: 10px;
+  border: none;
+  margin: 10px;
+`;
 
 function App() {
+  const [theme, setTheme] = useState("light");
+  const [active, setActive] = useState(false);
+
+  const inlineStyle = {
+    color: "blue",
+    fontSize: "22px",
+    fontWeight: "bold",
+  };
+
   return (
-    <BrowserRouter>
-      <Routes>
+    <div className={theme}>
+      <h1 style={inlineStyle}>React Styling</h1>
 
-        <Route path="/users" element={<UserLayout />}>
+      {/* CSS */}
+      <button className="btn">CSS Button</button>
 
-          <Route
-            index
-            element={<UsersList />}
-          />
+      {/* CSS Module */}
+      <button className={styles.moduleBtn}>CSS Module Button</button>
 
-          <Route
-            path="create"
-            element={<UserCreate />}
-          />
+      {/* Styled Component */}
+      <StyledButton>Styled Component</StyledButton>
 
-          <Route
-            path=":id"
-            element={<UserDetail />}
-          />
+      {/* Conditional Class */}
+      <button
+        className={active ? "active" : "inactive"}
+        onClick={() => setActive(!active)}
+      >
+        {active ? "Active" : "Inactive"}
+      </button>
 
-          <Route
-            path=":id/edit"
-            element={<UserEdit />}
-          />
+      <br />
+      <br />
 
-        </Route>
-
-        <Route
-          path="*"
-          element={<NotFound />}
-        />
-
-      </Routes>
-    </BrowserRouter>
+      {/* Theme */}
+      <button
+        className="btn"
+        onClick={() =>
+          setTheme(theme === "light" ? "dark" : "light")
+        }
+      >
+        Toggle Theme
+      </button>
+    </div>
   );
 }
 
