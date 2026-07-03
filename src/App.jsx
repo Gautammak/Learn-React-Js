@@ -1,30 +1,76 @@
-import { useState } from "react";
-import { ThemeProvider } from "styled-components";
-import { lightTheme, darkTheme } from "./theme";
-import GlobalStyles from "./GlobalStyles";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 
-import Button from "./components/Button";
-import Card from "./components/Card";
-import Input from "./components/Input";
+import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
+import Admin from "./components/Admin";
+
+import ProtectedRoute from "./routes/ProtectedRoute";
+import AdminRoute from "./routes/AdminRoute";
+
+import { getUser, logout } from "./utils/auth";
 
 function App() {
-  const [darkMode, setDarkMode] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    setUser(getUser());
+  }, []);
+
+  const handleLogout = () => {
+    logout();
+    setUser(null);
+  };
 
   return (
-    <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
-      <GlobalStyles />
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Login</Link>
 
-      <Button onClick={() => setDarkMode(!darkMode)}>
-        {darkMode ? "Light Theme" : "Dark Theme"}
-      </Button>
+        {user && (
+          <>
+            {" | "}
+            <Link to="/dashboard">Dashboard</Link>
+          </>
+        )}
 
-      <Card>
-        <h2>React Card</h2>
-        <p>This card changes its colors based on the selected theme.</p>
-      </Card>
+        {user?.role === "admin" && (
+          <>
+            {" | "}
+            <Link to="/admin">Admin</Link>
+          </>
+        )}
 
-      <Input placeholder="Enter your name" />
-    </ThemeProvider>
+        {user && (
+          <>
+            {" | "}
+            <button onClick={handleLogout}>Logout</button>
+          </>
+        )}
+      </nav>
+
+      <Routes>
+        <Route path="/" element={<Login setUser={setUser} />} />
+
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute user={user}>
+              <Dashboard user={user} />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute user={user}>
+              <Admin />
+            </AdminRoute>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
