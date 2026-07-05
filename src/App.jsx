@@ -1,76 +1,79 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
-import { useEffect, useState } from "react";
-
-import Login from "./components/Login";
-import Dashboard from "./components/Dashboard";
-import Admin from "./components/Admin";
-
-import ProtectedRoute from "./routes/ProtectedRoute";
-import AdminRoute from "./routes/AdminRoute";
-
-import { getUser, logout } from "./utils/auth";
+import { useContext } from "react";
+import products from "./components/Product";
+import { CartContext } from "./context/cartContext";
 
 function App() {
-  const [user, setUser] = useState(null);
+  const { cart, dispatch } = useContext(CartContext);
 
-  useEffect(() => {
-    setUser(getUser());
-  }, []);
-
-  const handleLogout = () => {
-    logout();
-    setUser(null);
-  };
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.qty,
+    0
+  );
 
   return (
-    <BrowserRouter>
-      <nav>
-        <Link to="/">Login</Link>
+    <div className="container">
+      <div>
+        <h2>Products</h2>
 
-        {user && (
-          <>
-            {" | "}
-            <Link to="/dashboard">Dashboard</Link>
-          </>
-        )}
+        {products.map((product) => (
+          <div className="box" key={product.id}>
+            <h3>{product.name}</h3>
 
-        {user?.role === "admin" && (
-          <>
-            {" | "}
-            <Link to="/admin">Admin</Link>
-          </>
-        )}
+            <p>₹{product.price}</p>
 
-        {user && (
-          <>
-            {" | "}
-            <button onClick={handleLogout}>Logout</button>
-          </>
-        )}
-      </nav>
+            <button
+              onClick={() =>
+                dispatch({
+                  type: "ADD",
+                  payload: product,
+                })
+              }
+            >
+              Add To Cart
+            </button>
+          </div>
+        ))}
+      </div>
 
-      <Routes>
-        <Route path="/" element={<Login setUser={setUser} />} />
+      <div>
+        <h2>Cart</h2>
 
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute user={user}>
-              <Dashboard user={user} />
-            </ProtectedRoute>
-          }
-        />
+        {cart.length === 0 && <p>Cart Empty</p>}
 
-        <Route
-          path="/admin"
-          element={
-            <AdminRoute user={user}>
-              <Admin />
-            </AdminRoute>
-          }
-        />
-      </Routes>
-    </BrowserRouter>
+        {cart.map((item) => (
+          <div className="box" key={item.id}>
+            <h4>{item.name}</h4>
+
+            <p>
+              Qty : {item.qty}
+            </p>
+
+            <p>
+              ₹{item.price * item.qty}
+            </p>
+
+            <button
+              onClick={() =>
+                dispatch({
+                  type: "REMOVE",
+                  payload: item.id,
+                })
+              }
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+
+        <h3>Total : ₹{total}</h3>
+
+        <button
+          onClick={() => alert("Order Placed Successfully")}
+        >
+          Checkout
+        </button>
+      </div>
+    </div>
   );
 }
 
