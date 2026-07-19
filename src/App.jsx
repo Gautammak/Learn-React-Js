@@ -1,80 +1,39 @@
-import { useContext } from "react";
-import products from "./components/Product";
-import { CartContext } from "./context/cartContext";
+import { lazy, Suspense } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+} from "react-router-dom";
 
-function App() {
-  const { cart, dispatch } = useContext(CartContext);
+const Dashboard = lazy(() => import("./pages/dashboard"));
+const Employees = lazy(() => import("./pages/employee"));
 
-  const total = cart.reduce(
-    (sum, item) => sum + item.price * item.qty,
-    0
-  );
-
+export default function App() {
   return (
-    <div className="container">
-      <div>
-        <h2>Products</h2>
+    <BrowserRouter>
+      <nav
+        style={{
+          padding: 20,
+          display: "flex",
+          gap: 20,
+        }}
+      >
+        <Link to="/">Dashboard</Link>
 
-        {products.map((product) => (
-          <div className="box" key={product.id}>
-            <h3>{product.name}</h3>
+        <Link to="/employees">Employees</Link>
+      </nav>
 
-            <p>₹{product.price}</p>
+      <Suspense fallback={<h2>Loading Page...</h2>}>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
 
-            <button
-              onClick={() =>
-                dispatch({
-                  type: "ADD",
-                  payload: product,
-                })
-              }
-            >
-              Add To Cart
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <div>
-        <h2>Cart</h2>
-
-        {cart.length === 0 && <p>Cart Empty</p>}
-
-        {cart.map((item) => (
-          <div className="box" key={item.id}>
-            <h4>{item.name}</h4>
-
-            <p>
-              Qty : {item.qty}
-            </p>
-
-            <p>
-              ₹{item.price * item.qty}
-            </p>
-
-            <button
-              onClick={() =>
-                dispatch({
-                  type: "REMOVE",
-                  payload: item.id,
-                })
-              }
-            >
-              Remove
-            </button>
-          </div>
-        ))}
-
-        <h3>Total : ₹{total}</h3>
-
-        <button
-          onClick={() => alert("Order Placed Successfully")}
-        >
-          Checkout
-        </button>
-      </div>
-    </div>
+          <Route
+            path="/employees"
+            element={<Employees />}
+          />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
   );
 }
-
-export default App;
